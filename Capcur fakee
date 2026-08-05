@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CapCut Pro Studio</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0; padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: #0d0d14;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Üst Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #14141e;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .header-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #00f2fe;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-icon {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-export-main {
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            font-weight: bold;
+        }
+
+        /* Video Önizleme Alanı */
+        .preview-area {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            position: relative;
+        }
+
+        .video-box {
+            width: 85%;
+            max-width: 340px;
+            aspect-ratio: 9/16;
+            background: #181824;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+        .video-box video, .video-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0; left: 0;
+            display: none;
+        }
+
+        .video-text-overlay {
+            position: absolute;
+            font-size: 20px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 8px #000;
+            display: none;
+            z-index: 10;
+        }
+
+        /* Alt Menü Tabları */
+        .tools-bar {
+            display: flex;
+            background: #14141e;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            overflow-x: auto;
+            padding: 8px 5px;
+        }
+
+        .tool-tab {
+            flex: 1;
+            min-width: 65px;
+            background: transparent;
+            border: none;
+            color: #888;
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 6px 0;
+        }
+
+        .tool-tab.active {
+            color: #00c6ff;
+            font-weight: bold;
+        }
+
+        /* Zaman Çizelgesi & Paneller */
+        .panel-container {
+            height: 180px;
+            background: #0f0c20;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            overflow-y: auto;
+        }
+
+        .sub-panel {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sub-panel.active {
+            display: flex;
+        }
+
+        .panel-title {
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        .grid-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .opt-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .opt-btn:active {
+            background: rgba(0, 198, 255, 0.2);
+            border-color: #00c6ff;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: #181824;
+            color: white;
+            outline: none;
+        }
+
+        /* Medya Yükleme Butonu */
+        .upload-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(0, 198, 255, 0.1), rgba(0, 114, 255, 0.1));
+            border: 2px dashed #00c6ff;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            color: #00c6ff;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        /* Çözünürlük Seçeceği */
+        .res-select {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .res-btn {
+            flex: 1;
+            padding: 8px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid transparent;
+            color: white;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .res-btn.selected {
+            background: #00c6ff;
+            color: black;
+        }
+
+        /* Modal (Dışa Aktar Ekranı) */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 100;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 500px;
+            background: #161622;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            padding: 24px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .btn-social {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .btn-tiktok { background: #000; border: 1px solid #444; }
+        .btn-instagram { background: #c13584; }
+        .btn-youtube { background: #ff0000; }
+        .btn-facebook { background: #1877f2; }
+        .btn-savephone { background: linear-gradient(90deg, #00c6ff, #0072ff); color: #fff; }
+        .btn-close { background: #333; margin-top: 12px; }
+    </style>
+</head>
+<body>
+
+    <!-- Üst Bar -->
+    <div class="top-bar">
+        <div class="header-title">CapCut Pro Studio</div>
+        <div class="action-btns">
+            <button class="btn-icon" id="cancelBtn">İptal</button>
+            <button class="btn-icon btn-export-main" id="exportBtn">Dışa Aktar</button>
+        </div>
+    </div>
+
+    <!-- Video Ekranı -->
+    <div class="preview-area">
+        <div class="video-box" id="mainVideoBox">
+            <p id="previewStatus" style="color: #666; font-size: 14px; text-align:center; padding:10px;">🎬 Medya Eklemek İçin <br><b>"Medya"</b> Sekmesini Kullanın</p>
+            <video id="videoPreview" controls muted></video>
+            <img id="imagePreview" alt="Önizleme">
+            <audio id="audioPlayer"></audio>
+            <div class="video-text-overlay" id="textOverlay">Metin Buraya</div>
+        </div>
+    </div>
+
+    <!-- Menü Tabları -->
+    <div class="tools-bar">
+        <button class="tool-tab active" onclick="switchTab('mediaPanel', this)">📁 Medya</button>
+        <button class="tool-tab" onclick="switchTab('effectsPanel', this)">✨ Efekt</button>
+        <button class="tool-tab" onclick="switchTab('textPanel', this)">🔤 Metin</button>
+        <button class="tool-tab" onclick="switchTab('transPanel', this)">🔀 Geçiş</button>
+        <button class="tool-tab" onclick="switchTab('audioPanel', this)">🎵 Müzik</button>
+        <button class="tool-tab" onclick="switchTab('resPanel', this)">⚙️ Kalite</button>
+    </div>
+
+    <!-- Alt Düzenleme Panelleri -->
+    <div class="panel-container">
+        
+        <!-- Medya Seçme Paneli -->
+        <div class="sub-panel active" id="mediaPanel">
+            <div class="panel-title">Galeriden Video veya Fotoğraf Seç:</div>
+            <label class="upload-label">
+                📂 Galeriden Seç (Video / Foto)
+                <input type="file" id="mediaInput" accept="video/*,image/*" style="display: none;" onchange="loadMedia(event)">
+            </label>
+        </div>
+
+        <!-- Efektler Paneli -->
+        <div class="sub-panel" id="effectsPanel">
+            <div class="panel-title">Video Efekti Seç:</div>
+            <div class="grid-options">
+                <button class="opt-btn" onclick="applyEffect('blur(5px)')">💧 Flulaştır</button>
+                <button class="opt-btn" onclick="applyEffect('grayscale(100%)')">Siyah-Beyaz</button>
+                <button class="opt-btn" onclick="applyEffect('contrast(200%)')">🔥 Kontrast</button>
+                <button class="opt-btn" onclick="applyEffect('sepia(100%)')">📜 Eskitme</button>
+                <button class="opt-btn" onclick="applyEffect('hue-rotate(90deg)')">🌈 Renk</button>
+                <button class="opt-btn" onclick="applyEffect('none')">❌ Sıfırla</button>
+            </div>
+        </div>
+
+        <!-- Metin Yazma Paneli -->
+        <div class="sub-panel" id="textPanel">
+            <div class="panel-title">Videoya Metin Ekle:</div>
+            <input type="text" id="textInput" placeholder="Yazını buraya yaz..." oninput="updateText()">
+            <div class="grid-options" style="margin-top: 8px;">
+                <button class="opt-btn" onclick="changeTextColor('#ffffff')">⚪ Beyaz</button>
+                <button class="opt-btn" onclick="changeTextColor('#ffeb3b')">🟡 Sarı</button>
+                <button class="opt-btn" onclick="changeTextColor('#00f2fe')">🔵 Mavi</button>
+            </div>
+        </div>
+
+        <!-- Geçişler Paneli -->
+        <div class="sub-panel" id="transPanel">
+            <div class="panel-title">Geçiş Efekti Ekle:</div>
+            <div class="grid-options">
+                <button class="opt-btn" onclick="applyTransition('zoom')">🔍 Yakınlaşma</button>
+                <button class="opt-btn" onclick="applyTransition('rotate')">🔄 Dönüş</button>
+                <button class="opt-btn" onclick="applyTransition('fade')">🌁 Kararma</button>
+            </div>
+        </div>
+
+        <!-- Kendi Telefonundan Müzik Katma Paneli -->
+        <div class="sub-panel" id="audioPanel">
+            <div class="panel-title">Telefondan Şarkı Seç:</div>
+            <label class="upload-label" style="border-color: #ff007f; color: #ff007f;">
+                🎵 Telefondan Müzik / Şarkı Seç (.mp3)
+                <input type="file" id="audioInput" accept="audio/*" style="display: none;" onchange="loadCustomAudio(event)">
+            </label>
+            <p id="audioStatus" style="font-size: 11px; color: #00c6ff; margin-top: 5px; text-align: center;"></p>
+        </div>
+
+        <!-- Çözünürlük (480p, 720p, 1080p, 4K) Paneli -->
+        <div class="sub-panel" id="resPanel">
+            <div class="panel-title">Dışa Aktarma Çözünürlüğü:</div>
+            <div class="res-select">
+                <button class="res-btn" onclick="setResolution('480p', this)">480p</button>
+                <button class="res-btn" onclick="setResolution('720p', this)">720p</button>
+                <button class="res-btn selected" onclick="setResolution('1080p', this)">1080p</button>
+                <button class="res-btn" onclick="setResolution('4K Ultra HD', this)">4K</button>
+            </div>
+            <p id="resInfo" style="font-size: 11px; color: #aaa;">Seçilen Kalite: 1080p (60 FPS)</p>
+        </div>
+
+    </div>
+
+    <!-- Dışa Aktarma Penceresi (Modal) -->
+    <div class="modal-overlay" id="exportModal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 5px;">Dışa Aktarma Tamamlandı! 🎉</h3>
+            <p style="font-size: 13px; color: #aaa; margin-bottom: 12px;" id="modalDetails">Kalite: 1080p</p>
+
+            <button class="btn-social btn-savephone" onclick="downloadProject()">💾 Telefona Kaydet (İndir)</button>
+            <button class="btn-social btn-tiktok" onclick="openApp('snssdk1128://', 'https://www.tiktok.com')">🎵 TikTok ile Aç</button>
+            <button class="btn-social btn-instagram" onclick="openApp('instagram://camera', 'https://www.instagram.com')">📷 Instagram ile Aç</button>
+            <button class="btn-social btn-facebook" onclick="openApp('fb://', 'https://www.facebook.com')">📘 Facebook ile Aç</button>
+            <button class="btn-social btn-youtube" onclick="openApp('youtube://', 'https://www.youtube.com')">▶️ YouTube ile Aç</button>
+            <button class="btn-social btn-close" id="closeModalBtn">Kapat</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedResolution = "1080p";
+        let uploadedFileUrl = null;
+
+        // Tab Değiştirme
+        function switchTab(panelId, btn) {
+            document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tool-tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(panelId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // Medya (Video/Fotoğraf) Yükleme
+        function loadMedia(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            uploadedFileUrl = URL.createObjectURL(file);
+            const videoElem = document.getElementById('videoPreview');
+            const imgElem = document.getElementById('imagePreview');
+            const statusElem = document.getElementById('previewStatus');
+
+            statusElem.style.display = 'none';
+
+            if (file.type.startsWith('video/')) {
+                videoElem.src = uploadedFileUrl;
+                videoElem.style.display = 'block';
+                imgElem.style.display = 'none';
+                videoElem.play();
+            } else if (file.type.startsWith('image/')) {
+                imgElem.src = uploadedFileUrl;
+                imgElem.style.display = 'block';
+                videoElem.style.display = 'none';
+            }
+        }
+
+        // Telefona Ait Müzik Yükleme
+        function loadCustomAudio(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const audioUrl = URL.createObjectURL(file);
+            const audioPlayer = document.getElementById('audioPlayer');
+            audioPlayer.src = audioUrl;
+            audioPlayer.play();
+
+            document.getElementById('audioStatus').innerText = "Çalan Şarkı: " + file.name;
+        }
+
+        // Efekt Uygulama
+        function applyEffect(filterValue) {
+            document.getElementById('mainVideoBox').style.filter = filterValue;
+        }
+
+        // Metin Güncelleme
+        function updateText() {
+            const input = document.getElementById('textInput').value;
+            const overlay = document.getElementById('textOverlay');
+            if(input.length > 0) {
+                overlay.style.display = 'block';
+                overlay.innerText = input;
+            } else {
+                overlay.style.display = 'none';
+            }
+        }
+
+        function changeTextColor(color) {
+            document.getElementById('textOverlay').style.color = color;
+        }
+
+        // Geçiş Efekti
+        function applyTransition(type) {
+            const box = document.getElementById('mainVideoBox');
+            if(type === 'zoom') {
+                box.style.transform = 'scale(1.05)';
+                setTimeout(() => box.style.transform = 'scale(1)', 300);
+            } else if(type === 'rotate') {
+                box.style.transform = 'rotate(5deg)';
+                setTimeout(() => box.style.transform = 'rotate(0deg)', 300);
+            } else if(type === 'fade') {
+                box.style.opacity = '0.3';
+                setTimeout(() => box.style.opacity = '1', 300);
+            }
+        }
+
+        // Çözünürlük Seçimi
+        function setResolution(res, btn) {
+            document.querySelectorAll('.res-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedResolution = res;
+            document.getElementById('resInfo').innerText = "Seçilen Kalite: " + res;
+        }
+
+        // İptal Butonu
+        document.getElementById('cancelBtn').onclick = function() {
+            if (navigator.app && navigator.app.exitApp) {
+                navigator.app.exitApp();
+            } else {
+                window.close();
+            }
+        };
+
+        // Dışa Aktar Butonu
+        document.getElementById('exportBtn').onclick = function() {
+            document.getElementById('modalDetails').innerText = "Kalite: " + selectedResolution + " | Proje Hazır";
+            document.getElementById('exportModal').style.display = 'flex';
+        };
+
+        document.getElementById('closeModalBtn').onclick = function() {
+            document.getElementById('exportModal').style.display = 'none';
+        };
+
+        // Telefona Kaydet (İndir) Fonksiyonu
+        function downloadProject() {
+            if (uploadedFileUrl) {
+                const a = document.createElement('a');
+                a.href = uploadedFileUrl;
+                a.download = "CapCut_Edit_" + selectedResolution + ".mp4";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            } else {
+                alert("İndirilecek bir video veya fotoğraf seçilmedi. Önce 'Medya' kısmından dosya yükleyin!");
+            }
+        }
+
+        // Sosyal Medya Yönlendirmeleri
+        function openApp(deeplink, fallback) {
+            window.location.href = deeplink;
+            setTimeout(() => { window.location.href = fallback; }, 1000);
+        }
+    </script>
+</body>
+</html>
